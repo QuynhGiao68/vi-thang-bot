@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ví tháng này</title>
+<meta name="theme-color" content="#e0568a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ví tháng này">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bình tĩnh, gọn, như một cuốn sổ ví nhỏ thanh lịch
+   IDEA: sổ thu chi bỏ túi — mỗi ngày là một trang có hạn mức
+   PICTURE: con số "hôm nay còn được tiêu" thật lớn + thanh mức, dải ngày bên dưới
+   COLOUR/TYPE: hồng đào chủ đạo, hồng phấn nền, xanh ngọc cho tiền dư; Be Vietnam Pro
+   LAYOUT: một cột trên điện thoại; trên máy tính hero 2 cột rồi các khối xếp lưới */
+:root{color-scheme:light dark;--bg:light-dark(#fff6f9,#1a0e14);--ink:light-dark(#3a1626,#fbe9f0);--mut:light-dark(#8a5d70,#c9a3b3);--wine:light-dark(#d6447e,#ff8fb8);--wineD:light-dark(#b02f63,#ffb3cf);--blush:light-dark(#ffe3ee,#33192a);--line:light-dark(#f6d3e1,#43233a);--ok:light-dark(#0f8a7a,#4fd1c0);--warn:light-dark(#b37800,#f2c14e);--bad:light-dark(#d32f45,#ff7a8a);--card:light-dark(#fff,#24131d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}h2{font-size:20px;font-weight:600}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1100px;margin:auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{white-space:nowrap;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
+button.pri{background:var(--wine);border-color:var(--wine);color:light-dark(#fff,#1a0b10);font-weight:600}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);width:100%}
+:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+.mut{color:var(--mut)}.sm{font-size:14px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(135deg,light-dark(#ff9ac0,#7a2a4e),light-dark(#e0568a,#4a1830));color:light-dark(#fff,#1a0b10);padding-bottom:84px}
+.top .row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:clamp(28px,5vw,40px);font-weight:700}
+.top .per{opacity:.85;font-size:15px}
+.save{font-size:13px;opacity:.8}
+</style>
+<header class="band top"><div class="wrap row">
+  <h1>Ví tháng này</h1>
+  <div class="per"><span id="period">Đang mở sổ…</span> · <span class="save" id="saveNote"></span></div>
+</div></header>
+
+<style>
+.hero{margin-top:-84px;padding-top:0}
+.heroG{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.heroG{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);box-shadow:0 12px 30px -16px light-dark(#d6447e66,#000)}
+.big{color:var(--wine);font-size:clamp(40px,9vw,64px);font-weight:700;line-height:1.05;letter-spacing:-.02em}
+.meter{height:14px;border-radius:9px;background:var(--blush);overflow:hidden;margin:14px 0 8px}
+.meter i{display:block;height:100%;border-radius:9px;background:var(--ok);transition:width .5s}
+.st{font-weight:600}.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}
+.quick{display:flex;gap:8px;margin-top:18px}.quick input{font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{min-height:36px;border-radius:18px;padding:0 12px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--wine);color:light-dark(#fff,#1a0b10);border-color:var(--wine)}
+.prev{min-height:22px;margin-top:6px;font-size:14px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+.fund{font-size:32px;font-weight:700;color:var(--ok)}
+</style>
+<style>.startSec{display:none}body.noSt .startSec{display:block}body.noSt .needSt{display:none}</style>
+<section class="band hero startSec"><div class="wrap"><div class="card"><h2 style="font-size:28px">Bắt đầu tháng đầu tiên</h2><p class="mut">Nhập số tiền Giao được tiêu trong một tháng. Hôm nay là ngày đầu tháng, app tự chia đều cho từng ngày.</p>
+  <form class="quick" id="firstForm"><input id="firstAmt" placeholder="Ví dụ: 4 triệu" aria-label="Tiền tháng"><button class="pri">Bắt đầu</button></form><div class="prev mut" id="firstPrev"></div></div></div></section>
+<section class="band hero needSt"><div class="wrap heroG" id="heroG">
+  <div class="card" id="todayCard">
+    <div class="mut sm">Hôm nay còn được tiêu</div>
+    <div class="big num" id="leftBig">—</div>
+    <div class="meter"><i id="meterBar" style="width:0"></i></div>
+    <div class="st" id="status">Đang tải dữ liệu…</div>
+    <form class="quick" id="qForm" autocomplete="off">
+      <input id="qIn" placeholder="Ví dụ: 45k ăn trưa" aria-label="Số tiền vừa tiêu">
+      <button class="pri" type="submit">Thêm</button>
+    </form>
+    <div class="prev mut" id="qPrev">Gõ số tiền: 100k, 1 triệu, 1,5tr… Chữ phía sau là ghi chú.</div>
+    <div class="chips" id="cats"></div>
+    <div class="chips"><label class="sm mut" style="display:flex;gap:8px;align-items:center">Ngày <input type="date" id="qDate" style="width:auto;min-height:36px"></label></div>
+  </div>
+  <div class="card">
+    <div class="mut sm">Quỹ dư (tiền dư các ngày trước)</div>
+    <div class="fund num" id="fund">0đ</div>
+    <div class="sm mut" style="margin-bottom:10px">Ngày nào tiêu quá mức, app lấy quỹ này bù trước.</div>
+    <div class="kv"><span>Tiền tháng</span><b class="num" id="sTotal">0đ</b></div>
+    <div class="kv"><span>Khoản lớn đã trừ</span><b class="num" id="sBig">0đ</b></div>
+    <div class="kv"><span>Đã tiêu</span><b class="num" id="sSpent">0đ</b></div>
+    <div class="kv"><span>Còn lại cả tháng</span><b class="num" id="sLeft">0đ</b></div>
+  </div>
+</div></section>
+
+<style>
+.notes{display:grid;gap:12px}
+.note{border-radius:16px;padding:14px 18px;background:var(--blush);border-left:6px solid var(--wine)}
+.note.ok{border-color:var(--ok)}.note.bad{border-color:var(--bad)}.note.warn{border-color:var(--warn)}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto auto;gap:8px;margin-top:10px}
+@media(max-width:600px){.ask{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="band needSt" style="padding-top:0"><div class="wrap notes" id="notes"></div></section>
+
+<style>
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.day{flex:none;width:74px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:var(--card)}
+.day.now{border:2px solid var(--wine)}.day.past{opacity:.75}
+.day .d{font-size:13px;color:var(--mut)}.day .a{font-weight:600;font-size:15px}.day .s{font-size:13px}
+.day .bar{height:6px;border-radius:3px;background:var(--blush);margin-top:6px;overflow:hidden}.day .bar i{display:block;height:100%}
+.trip{font-size:12px;color:var(--wine);font-weight:600}
+</style>
+<section class="band needSt" style="padding-top:0"><div class="wrap">
+  <h2>Mức tiêu từng ngày</h2>
+  <p class="sm mut" style="margin:4px 0 10px">Số đậm là mức được tiêu, số nhỏ là đã tiêu. Ngày có ★ là ngày đi chơi.</p>
+  <div class="strip" id="strip"></div>
+</div></section>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li .t{flex:1}.list li button{min-height:36px;padding:0 10px;font-size:14px}
+.mini{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.bars .r{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0}
+.bars .b{height:12px;border-radius:6px;background:linear-gradient(90deg,#ffa6c7,var(--wine))}
+.empty{padding:12px 0;color:var(--mut)}
+@media(max-width:600px){#tripForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+</style>
+<section class="band needSt" style="padding-top:0"><div class="wrap grid2">
+  <div class="card"><h2 id="listTitle">Đã tiêu hôm nay</h2><ul class="list" id="expList"></ul></div>
+  <div class="card"><h2>Tiêu vào đâu nhiều nhất</h2><div class="bars" id="catBars"></div></div>
+  <div class="card">
+    <h2>Khoản lớn trong tháng</h2>
+    <p class="sm mut" style="margin:4px 0 0">Sửa xe, vệ sinh laptop… App trừ ra trước rồi chia lại phần còn lại cho các ngày.</p>
+    <form class="mini" id="bigForm"><input id="bigName" placeholder="Việc gì" aria-label="Tên khoản lớn"><input id="bigAmt" placeholder="300k" aria-label="Số tiền"><button class="pri">Trừ</button></form>
+    <ul class="list" id="bigList"></ul>
+  </div>
+  <div class="card">
+    <h2>Lịch đi chơi</h2>
+    <p class="sm mut" style="margin:4px 0 0">Phần vượt mức ngày đó được cắt vào mấy ngày ngay sau, mỗi ngày vẫn giữ ít nhất 60% mức.</p>
+    <form class="mini" id="tripForm" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto"><input type="date" id="tripDate" aria-label="Ngày đi"><input id="tripAmt" placeholder="400k" aria-label="Dự trù"><input id="tripNote" placeholder="Đi đâu" aria-label="Ghi chú"><button class="pri">Lưu</button></form>
+    <ul class="list" id="tripList"></ul>
+  </div>
+</div></section>
+
+<style>
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.sheet{margin-top:14px;display:none}.sheet.on{display:block}
+.foot{padding-bottom:60px}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+<section class="band foot needSt" style="padding-top:0"><div class="wrap grid2">
+  <div class="card">
+    <h2>Tiền tháng</h2>
+    <div class="acts" style="margin-top:12px"><button id="btnTop">Nạp thêm tiền</button><button id="btnNew">Bắt đầu tháng mới</button></div>
+    <form class="sheet mini" id="topForm" style="grid-template-columns:minmax(0,1fr) auto"><input id="topAmt" placeholder="Số tiền nạp thêm, ví dụ 500k" aria-label="Nạp thêm"><button class="pri">Nạp</button></form>
+    <form class="sheet" id="newForm"><p class="sm" style="margin:0 0 8px">Tháng mới bắt đầu từ hôm nay. Tháng cũ được cất vào lịch sử.</p><div class="mini" style="grid-template-columns:minmax(0,1fr) auto;margin:0"><input id="newAmt" placeholder="Tiền được tiêu, ví dụ 4 triệu" aria-label="Tiền tháng mới"><button class="pri">Bắt đầu</button></div></form>
+  </div>
+  <div class="card"><h2>Các tháng trước</h2><ul class="list" id="hist"><li class="empty">Chưa có tháng nào.</li></ul></div>
+  <div class="card" style="grid-column:1/-1">
+    <h2>Sao lưu dữ liệu</h2>
+    <p class="sm mut" style="margin:4px 0 12px">Dữ liệu chỉ nằm trong điện thoại này. Mỗi tuần tải một file sao lưu để lỡ xoá trình duyệt hay đổi máy vẫn lấy lại được. <span id="lastBak"></span></p>
+    <div class="acts"><button id="btnBak" class="pri">Tải file sao lưu</button><label class="filebtn">Khôi phục từ file<input type="file" id="bakFile" accept=".json,application/json" hidden></label></div>
+  </div>
+</div></section>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const CATS=["Ăn uống","Đi lại","Mua sắm","Đi chơi","Học tập","Khác"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vnd=n=>Math.round(n).toLocaleString("vi-VN")+"đ";
+const kfmt=n=>{n=Math.round(n);const a=Math.abs(n);const s=a>=1e6?(+(a/1e6).toFixed(2))+"tr":(+(a/1e3).toFixed(0))+"k";return (n<0?"-":"")+s};
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fd=t=>t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+const addD=(s,n)=>{const t=pd(s);t.setDate(t.getDate()+n);return fd(t)};
+const today=()=>fd(new Date());
+const endOf=s=>{const t=pd(s);const dim=new Date(t.getFullYear(),t.getMonth()+2,0).getDate();const e=new Date(t.getFullYear(),t.getMonth()+1,Math.min(t.getDate(),dim));e.setDate(e.getDate()-1);return fd(e)};
+const dm=s=>{const t=pd(s);return t.getDate()+"/"+(t.getMonth()+1)};
+const WD=["CN","T2","T3","T4","T5","T6","T7"];
+const uid8=()=>Math.random().toString(36).slice(2,10);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function parseMoney(raw){
+  const s=raw.trim().toLowerCase();
+  const m=s.match(/^(\d+(?:[.,]\d+)*)\s*(k|nghìn|nghin|ngàn|ngan|tr|triệu|trieu|củ|cu|m)?(\d{1,3})?\s*(?:đ|vnđ|vnd|d)?(?=\s|$)/);
+  if(!m)return null;
+  let n,num=m[1],u=m[2];
+  if(!u&&/^\d{1,3}([.,]\d{3})+$/.test(num))n=+num.replace(/[.,]/g,"");
+  else{let q=num;if(q.includes(","))q=q.replace(/\./g,"").replace(",",".");else if((q.match(/\./g)||[]).length>1)q=q.replace(/\./g,"");n=parseFloat(q)}
+  let mult=1;
+  if(u){mult=/^(tr|triệu|trieu|củ|cu|m)$/.test(u)?1e6:1e3}
+  else if(n<1000)mult=1e3;
+  let v=n*mult;
+  if(m[3]&&u)v+=+m[3]/Math.pow(10,m[3].length)*mult;
+  if(!(v>0))return null;
+  return{amount:Math.round(v),note:s.slice(m[0].length).trim()};
+}
+
+let st=null,saving=false,dirty=false,cat=null;
+
+function compute(){
+  const days=[];for(let d=st.start;d<=st.end;d=addD(d,1))days.push(d);
+  const N=days.length,idx={};days.forEach((d,i)=>idx[d]=i);
+  const at=d=>idx[d]??(d<st.start?0:N-1);
+  const base=Array(N).fill(0),cut=Array(N).fill(0),extra=Array(N).fill(0),spent=Array(N).fill(0),log={};
+  for(const f of st.incomes){const i=at(f.date);for(let j=i;j<N;j++)base[j]+=f.amount/(N-i)}
+  for(const f of st.bigs){const i=at(f.date);for(let j=i;j<N;j++)base[j]-=f.amount/(N-i)}
+  for(const e of st.exps){if(idx[e.date]!=null)spent[idx[e.date]]+=e.amount}
+  const tripInfo={};
+  for(const t of st.trips){const i=idx[t.date];if(i==null)continue;const ex=t.amount-base[i];const after=N-1-i;
+    if(ex<=0){tripInfo[t.id]={none:1};continue}
+    if(after<=0){tripInfo[t.id]={fund:ex};continue}
+    const k=Math.min(after,Math.max(1,Math.ceil(ex/Math.max(base[i]*0.4,1))));
+    extra[i]+=ex;for(let j=i+1;j<=i+k;j++)cut[j]+=ex/k;tripInfo[t.id]={k,per:ex/k,tight:ex/k>base[i]*0.4+1}}
+  let fund=0,overMonth=0;const T=today();
+  const settle=(i,over)=>{const take=Math.min(fund,over);fund-=take;const rest=over-take,left=N-1-i;
+    if(rest>0&&left>0)for(let j=i+1;j<N;j++)cut[j]+=rest/left;else if(rest>0)overMonth+=rest;
+    log[days[i]]={over,take,rest,left}};
+  for(let i=0;i<N&&days[i]<=T;i++){const allow=base[i]-cut[i]+extra[i];
+    if(days[i]<T){const diff=allow-spent[i];if(diff>=0){fund+=diff;log[days[i]]={dư:diff}}else settle(i,-diff)}
+    else if(spent[i]>allow)settle(i,spent[i]-allow)}
+  const allow=days.map((d,i)=>base[i]-cut[i]+extra[i]);
+  return{days,idx,allow,spent,base,fund,overMonth,log,tripInfo};
+}
+
+function render(){
+  if(!st){renderEmpty();return}
+  document.body.classList.remove("noSt");
+  const c=compute(),T=today(),ti=c.idx[T];
+  const left=(st.end<T)?0:Math.ceil((pd(st.end)-pd(T))/864e5)+1;
+  $("period").textContent=dm(st.start)+" – "+dm(st.end)+(st.end<T?" · tháng đã hết":" · còn "+left+" ngày");
+  const total=st.incomes.reduce((a,b)=>a+b.amount,0),big=st.bigs.reduce((a,b)=>a+b.amount,0),sp=st.exps.reduce((a,b)=>a+b.amount,0);
+  $("sTotal").textContent=vnd(total);$("sBig").textContent=vnd(big);$("sSpent").textContent=vnd(sp);$("sLeft").textContent=vnd(total-big-sp);
+  $("fund").textContent=vnd(c.fund);
+  {const lb=localStorage.getItem("vi-lastbak");$("lastBak").textContent=lb?"Lần sao lưu gần nhất: "+dm(lb)+".":"Chưa sao lưu lần nào.";}
+  const stEl=$("status"),bar=$("meterBar");
+  if(ti==null){$("leftBig").textContent="—";stEl.className="st";stEl.textContent=st.end<T?"Tháng này đã hết. Bấm “Bắt đầu tháng mới” ở cuối trang.":"Tháng chưa bắt đầu.";bar.style.width="0"}
+  else{const a=c.allow[ti],s=c.spent[ti],r=a-s,p=a>0?s/a:1;
+    $("leftBig").textContent=vnd(Math.max(r,0));bar.style.width=Math.min(p*100,100)+"%";
+    let cls="ok",msg="Mức hôm nay "+vnd(a)+", đã tiêu "+vnd(s)+". Còn thoải mái.";
+    if(s>a+0.5){cls="bad";const L=c.log[T]||{};msg="Vượt mức "+vnd(s-a)+". "+(L.take?"Quỹ dư bù "+vnd(L.take)+". ":"")+(L.rest>0?(L.left>0?"Cắt "+vnd(L.rest)+" chia cho "+L.left+" ngày còn lại (bớt "+vnd(L.rest/L.left)+"/ngày).":"Hôm nay là ngày cuối, tháng này lố "+vnd(L.rest)+"."):"")}
+    else if(Math.abs(s-a)<=0.5&&s>0){cls="warn";msg="Chạm đúng mốc hôm nay rồi."}
+    else if(p>=0.8){cls="warn";msg="Sắp chạm mốc: mới còn "+vnd(r)+" trên mức "+vnd(a)+"."}
+    stEl.className="st "+cls;stEl.textContent=msg;bar.style.background="var(--"+cls+")"}
+  // notes
+  const notes=[];const Y=addD(T,-1),L=c.log[Y];
+  if(L){if(L.dư!=null)notes.push(`<div class="note ok">Hôm qua dư <b class="num">${vnd(L.dư)}</b>, đã cho vào quỹ dư.</div>`);
+    else notes.push(`<div class="note bad">Hôm qua vượt <b class="num">${vnd(L.over)}</b>. ${L.take?"Quỹ dư bù "+vnd(L.take)+". ":""}${L.rest>0?(L.left>0?"Phần còn lại "+vnd(L.rest)+" được cắt đều vào "+L.left+" ngày tới.":""):""}</div>`)}
+  const Tm=addD(T,1);
+  if(Tm<=st.end&&Tm>=st.start&&!st.asked[Tm]&&!st.trips.some(t=>t.date===Tm))
+    notes.push(`<div class="note warn"><b>Mai (${WD[pd(Tm).getDay()]} ${dm(Tm)}) Giao có đi đâu chơi không?</b> Mức ngày mai đang là <span class="num">${vnd(c.allow[c.idx[Tm]])}</span>.
+      <form class="ask" id="askForm"><input id="askAmt" placeholder="Dự trù, ví dụ 400k" aria-label="Dự trù"><input id="askNote" placeholder="Đi đâu" aria-label="Đi đâu"><button class="pri">Có, lưu</button><button type="button" id="askNo">Không đi</button></form></div>`);
+  {const lb=localStorage.getItem("vi-lastbak");if(st.exps.length>=5&&(!lb||(pd(T)-pd(lb))/864e5>=7))notes.push(`<div class="note">Đã hơn 7 ngày chưa sao lưu. Kéo xuống cuối trang bấm <b>Tải file sao lưu</b> nhé.</div>`)}
+  if(c.overMonth>0)notes.push(`<div class="note bad">Tháng này đã lố <b class="num">${vnd(c.overMonth)}</b> so với tiền tháng.</div>`);
+  $("notes").innerHTML=notes.join("");
+  if($("askForm")){$("askForm").onsubmit=e=>{e.preventDefault();const p=parseMoney($("askAmt").value);if(!p)return toast("Gõ số tiền, ví dụ 400k");st.trips.push({id:uid8(),date:Tm,amount:p.amount,note:$("askNote").value.trim()});st.asked[Tm]=1;commit("Đã lưu lịch đi chơi ngày mai")};
+    $("askNo").onclick=()=>{st.asked[Tm]=1;commit("Ok, mai giữ mức bình thường")}}
+  // strip
+  $("strip").innerHTML=c.days.map((d,i)=>{const a=c.allow[i],s=c.spent[i],p=a>0?Math.min(s/a,1):(s>0?1:0);const col=s>a+0.5?"bad":p>=0.8?"warn":"ok";const tr=st.trips.some(t=>t.date===d);
+    return `<div class="day ${d===T?"now":d<T?"past":""}" ${d===T?'id="dNow"':""}><div class="d">${WD[pd(d).getDay()]} ${dm(d)}${tr?' <span class="trip">★</span>':""}</div><div class="a num">${kfmt(a)}</div><div class="s num mut">${d<=T?kfmt(s):"&nbsp;"}</div><div class="bar"><i style="width:${p*100}%;background:var(--${col})"></i></div></div>`}).join("");
+  const dn=$("dNow");if(dn&&!render.sc){render.sc=1;$("strip").scrollLeft=dn.offsetLeft-$("strip").offsetLeft-8}
+  // list for selected date
+  const D=$("qDate").value||T;$("listTitle").textContent=D===T?"Đã tiêu hôm nay":"Đã tiêu ngày "+dm(D);
+  const ex=st.exps.filter(e=>e.date===D).sort((a,b)=>b.ts-a.ts);
+  $("expList").innerHTML=ex.length?ex.map(e=>`<li><span class="t">${esc(e.note||"Không ghi chú")}<br><span class="sm mut">${esc(e.cat||"Chưa chọn loại")}</span></span><b class="num">${vnd(e.amount)}</b><button data-del="${esc(e.id)}" aria-label="Xoá">Xoá</button></li>`).join(""):'<li class="empty">Chưa có khoản nào.</li>';
+  // cats
+  const by={};for(const e of st.exps){const k=e.cat||"Chưa chọn loại";by[k]=(by[k]||0)+e.amount}
+  const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=arr.length?arr[0][1]:1;
+  $("catBars").innerHTML=arr.length?arr.map(([k,v])=>`<div class="r"><span class="sm">${esc(k)}</span><div class="b" style="width:${v/mx*100}%"></div><span class="num sm">${vnd(v)}</span></div>`).join(""):'<div class="empty">Chưa có dữ liệu tháng này.</div>';
+  $("bigList").innerHTML=st.bigs.length?st.bigs.map(b=>`<li><span class="t">${esc(b.name||"Khoản lớn")}<br><span class="sm mut">thêm ngày ${dm(b.date)}</span></span><b class="num">${vnd(b.amount)}</b><button data-big="${esc(b.id)}">Xoá</button></li>`).join(""):'<li class="empty">Chưa có khoản lớn nào.</li>';
+  $("tripList").innerHTML=st.trips.length?[...st.trips].sort((a,b)=>a.date<b.date?-1:1).map(t=>{const inf=c.tripInfo[t.id]||{};const how=inf.none?"Nằm trong mức ngày, không cắt gì.":inf.fund?"Ngày cuối tháng: lấy từ quỹ dư.":inf.k?`Cắt ${vnd(inf.per)}/ngày trong ${inf.k} ngày sau${inf.tight?" (hơi chật)":""}.`:"Ngoài tháng này.";
+    return `<li><span class="t">${dm(t.date)} · ${esc(t.note||"Đi chơi")}<br><span class="sm mut">${how}</span></span><b class="num">${vnd(t.amount)}</b><button data-trip="${esc(t.id)}">Xoá</button></li>`}).join(""):'<li class="empty">Chưa có lịch đi chơi.</li>';
+}
+
+function renderEmpty(){
+  $("period").textContent="Chưa có tháng nào";document.body.classList.add("noSt");
+}
+$("firstAmt").oninput=()=>{const p=parseMoney($("firstAmt").value);$("firstPrev").textContent=p?"= "+vnd(p.amount):""};
+$("firstForm").onsubmit=e=>{e.preventDefault();const p=parseMoney($("firstAmt").value);if(!p)return toast("Gõ số tiền, ví dụ 4 triệu");newCycle(p.amount)};
+
+function newCycle(amount){const T=today();st={start:T,end:endOf(T),incomes:[{id:uid8(),date:T,amount}],bigs:[],exps:[],trips:[],asked:{}};commit("Đã bắt đầu tháng mới")}
+
+async function commit(msg){render();if(msg)toast(msg);dirty=true;if(saving)return;saving=true;
+  while(dirty){dirty=false;const body=clone(st);
+    try{localStorage.setItem("vi-thang",JSON.stringify(body));$("saveNote").textContent="Đã lưu trong máy"}
+    catch(e){$("saveNote").textContent="Chưa lưu được";toast("Chưa lưu được, Giao thử lại sau nhé")}}
+  saving=false}
+
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+
+// controls
+$("cats").innerHTML=CATS.map(c=>`<button type="button" class="chip" aria-pressed="false" data-c="${c}">${c}</button>`).join("");
+$("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=cat===b.dataset.c?null:b.dataset.c;document.querySelectorAll("#cats .chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===cat))};
+$("qDate").value=today();$("qDate").onchange=()=>st&&render();
+$("qIn").oninput=()=>{const p=parseMoney($("qIn").value);$("qPrev").textContent=$("qIn").value?(p?"= "+vnd(p.amount)+(p.note?" · "+p.note:""):"Chưa hiểu số tiền, thử 45k hoặc 1,5 triệu"):"Gõ số tiền: 100k, 1 triệu, 1,5tr… Chữ phía sau là ghi chú."};
+$("qForm").onsubmit=e=>{e.preventDefault();if(!st)return;const p=parseMoney($("qIn").value);if(!p)return toast("Gõ số tiền, ví dụ 45k");
+  const D=$("qDate").value||today();if(D<st.start||D>st.end)return toast("Ngày này nằm ngoài tháng hiện tại");
+  st.exps.push({id:uid8(),date:D,amount:p.amount,note:p.note,cat:cat||"",ts:Date.now()});$("qIn").value="";$("qIn").oninput();cat=null;document.querySelectorAll("#cats .chip").forEach(x=>x.setAttribute("aria-pressed","false"));commit("Đã ghi "+vnd(p.amount))};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-del],[data-big],[data-trip]");if(!b||!st)return;
+  if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Chắc chưa?";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="Xoá"}},3000);return}
+  if(b.dataset.del)st.exps=st.exps.filter(x=>x.id!==b.dataset.del);
+  if(b.dataset.big)st.bigs=st.bigs.filter(x=>x.id!==b.dataset.big);
+  if(b.dataset.trip)st.trips=st.trips.filter(x=>x.id!==b.dataset.trip);
+  commit("Đã xoá")});
+$("bigForm").onsubmit=e=>{e.preventDefault();if(!st)return;const p=parseMoney($("bigAmt").value);if(!p)return toast("Gõ số tiền, ví dụ 300k");
+  st.bigs.push({id:uid8(),date:today()<st.start?st.start:today(),name:$("bigName").value.trim(),amount:p.amount});$("bigName").value=$("bigAmt").value="";commit("Đã trừ khoản lớn, mức các ngày còn lại đã chia lại")};
+$("tripDate").value=addD(today(),1);
+$("tripForm").onsubmit=e=>{e.preventDefault();if(!st)return;const p=parseMoney($("tripAmt").value),D=$("tripDate").value;if(!p||!D)return toast("Chọn ngày và gõ số tiền");
+  if(D<today()||D>st.end)return toast("Chọn ngày từ hôm nay đến hết tháng");
+  st.trips.push({id:uid8(),date:D,amount:p.amount,note:$("tripNote").value.trim()});st.asked[D]=1;$("tripAmt").value=$("tripNote").value="";commit("Đã lưu lịch đi chơi")};
+$("btnTop").onclick=()=>{$("topForm").classList.toggle("on");$("newForm").classList.remove("on")};
+$("btnNew").onclick=()=>{$("newForm").classList.toggle("on");$("topForm").classList.remove("on")};
+$("topForm").onsubmit=e=>{e.preventDefault();if(!st)return;const p=parseMoney($("topAmt").value);if(!p)return toast("Gõ số tiền, ví dụ 500k");
+  st.incomes.push({id:uid8(),date:today()>st.end?st.end:today(),amount:p.amount});$("topAmt").value="";$("topForm").classList.remove("on");commit("Đã nạp thêm "+vnd(p.amount))};
+$("newForm").onsubmit=async e=>{e.preventDefault();const p=parseMoney($("newAmt").value);if(!p)return toast("Gõ số tiền, ví dụ 4 triệu");
+  if(st){const old=clone(st);try{const h=JSON.parse(localStorage.getItem("vi-hist")||"[]");h.push(old);localStorage.setItem("vi-hist",JSON.stringify(h))}catch(err){return toast("Chưa cất được tháng cũ, thử lại nhé")}}
+  $("newAmt").value="";$("newForm").classList.remove("on");newCycle(p.amount);loadHist()};
+
+async function loadHist(){let arr=[];
+  try{arr=JSON.parse(localStorage.getItem("vi-hist")||"[]")}catch(e){}
+  arr.sort((a,b)=>a.start<b.start?1:-1);
+  $("hist").innerHTML=arr.length?arr.map(h=>{const t=h.incomes.reduce((a,b)=>a+b.amount,0),bg=h.bigs.reduce((a,b)=>a+b.amount,0),s=h.exps.reduce((a,b)=>a+b.amount,0),r=t-bg-s;
+    return `<li><span class="t">${esc(dm(h.start))} – ${esc(dm(h.end))}<br><span class="sm mut">Tiền tháng ${vnd(t)} · khoản lớn ${vnd(bg)}</span></span><b class="num" style="color:var(--${r>=0?"ok":"bad"})">${r>=0?"Dư ":"Lố "}${vnd(Math.abs(r))}</b></li>`}).join(""):'<li class="empty">Chưa có tháng nào.</li>'}
+
+function boot(){
+  try{st=JSON.parse(localStorage.getItem("vi-thang")||"null");if(st)st.asked=st.asked||{}}catch(e){st=null}
+  $("saveNote").textContent=st?"Đã lưu trong máy":"";render();loadHist();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+// Sao lưu và khôi phục
+$("btnBak").onclick=()=>{const data=JSON.stringify({v:1,cur:st,hist:JSON.parse(localStorage.getItem("vi-hist")||"[]")});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="vi-thang-sao-luu-"+today()+".json";document.body.appendChild(a);a.click();a.remove();
+  localStorage.setItem("vi-lastbak",today());toast("Đã tải file sao lưu");render()};
+$("bakFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||d.v!==1)throw 0;
+  localStorage.setItem("vi-thang",JSON.stringify(d.cur));localStorage.setItem("vi-hist",JSON.stringify(d.hist||[]));st=d.cur;if(st)st.asked=st.asked||{};render();loadHist();toast("Đã khôi phục dữ liệu")}catch(err){toast("File không đúng, chọn file sao lưu của app nhé")}e.target.value=""};
+boot();
+}
+</script>
+</body>
+</html>
